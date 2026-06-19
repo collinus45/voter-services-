@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voter Services Team Dashboard 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#F4F2ED; --surface:#FFF; --surface2:#ECEAE4; --border:#DEDAD0; --border2:#EAE7E0;
+  --text:#1A1916; --text2:#6A6860; --text3:#9E9C96;
+  --green:#2E6B1E; --green-bg:#E7F2E3; --green-mid:#5A9E47;
+  --teal:#1A7060; --teal-bg:#E2F3EE;
+  --blue:#1E5EA8; --blue-bg:#E4EDF8;
+  --amber:#8C5A0E; --amber-bg:#FAF0DC;
+  --red:#A63220; --red-bg:#FAE8E4;
+  --purple:#5044A8; --purple-bg:#ECEAFA;
+  --font:'DM Sans',sans-serif; --r:8px; --r-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 3px 10px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-brand{padding:20px 16px 14px;border-bottom:1px solid var(--border2)}
+.brand-tag{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.brand-title{font-size:14px;font-weight:600;line-height:1.3}
+.brand-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{padding:10px 8px;flex:1}
+.nav-group-label{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:10px 10px 4px}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border-radius:var(--r);border:none;background:none;color:var(--text2);font-size:12.5px;font-family:var(--font);cursor:pointer;text-align:left;transition:all .12s;line-height:1.3}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--green-bg);color:var(--green);font-weight:500}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.65}
+.nav-btn.active .nav-icon{opacity:1}
+.sidebar-footer{padding:12px 14px;border-top:1px solid var(--border2);font-size:11px;color:var(--text3)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);display:inline-block;margin-right:5px;transition:background .3s}
+.status-dot.live{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Main */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.topbar-left h2{font-size:16px;font-weight:600}
+.topbar-left p{font-size:11px;color:var(--text3);margin-top:1px}
+.topbar-right{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.seg-btn{font-size:12px;font-family:var(--font);padding:5px 11px;border:none;border-right:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .12s}
+.seg-btn:last-child{border-right:none}
+.seg-btn.active{background:var(--text);color:#fff}
+.seg-btn:hover:not(.active){background:var(--surface2)}
+select{font-size:12px;font-family:var(--font);padding:5px 9px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);cursor:pointer}
+.btn{font-size:12px;font-family:var(--font);padding:5px 11px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap}
+.btn:hover{background:var(--surface2);color:var(--text)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:#236016;color:#fff}
+.content{padding:20px 22px;flex:1}
+
+/* Connect panel */
+.connect-wrap{max-width:620px;margin:0 auto}
+.connect-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px 30px;box-shadow:var(--shadow-md)}
+.connect-panel h2{font-size:18px;font-weight:600;margin-bottom:6px}
+.connect-panel p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+.url-row{display:flex;gap:8px}
+.url-input{flex:1;font-size:12px;font-family:monospace;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface2);color:var(--text);outline:none;transition:border-color .15s}
+.url-input:focus{border-color:var(--green);background:var(--surface)}
+.conn-msg{font-size:12px;margin-top:8px;min-height:18px;color:var(--text3)}
+.conn-tips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
+.tip{background:var(--surface2);border-radius:var(--r);padding:11px 13px}
+.tip-num{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.tip-text{font-size:12px;color:var(--text2);line-height:1.5}
+.sample-btn{margin-top:14px;width:100%;text-align:center;justify-content:center;font-size:12px;color:var(--text3);border:1px dashed var(--border);padding:8px;border-radius:var(--r);cursor:pointer;background:none;font-family:var(--font);transition:all .12s}
+.sample-btn:hover{background:var(--surface2);color:var(--text2)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);padding:14px 15px;box-shadow:var(--shadow)}
+.kpi-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:3px;line-height:1.3}
+.kpi-val{font-size:24px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.kpi-sub.up{color:var(--green)} .kpi-sub.warn{color:var(--amber)} .kpi-sub.dn{color:var(--red)}
+.prog-bg{height:3px;background:var(--border2);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog-fill{height:3px;border-radius:2px;transition:width .5s}
+
+/* Cards */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:860px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:600;margin-bottom:12px}
+.section-hd{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:18px 0 10px}
+.chart-wrap{position:relative}
+
+/* Region bars */
+.rbar{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border2);font-size:12px}
+.rbar:last-child{border-bottom:none}
+.rbar-name{width:82px;flex-shrink:0;font-weight:500;font-size:11px;color:var(--text2)}
+.rbar-bg{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.rbar-fill{height:6px;border-radius:3px;transition:width .4s}
+.rbar-val{width:48px;text-align:right;font-weight:600;font-size:12px}
+
+/* Goal rows */
+.goal-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border2);gap:8px}
+.goal-row:last-child{border-bottom:none}
+.goal-name{font-size:12px;color:var(--text2);flex:1}
+.goal-right{display:flex;align-items:center;gap:8px}
+.goal-val{font-size:12px;font-weight:600}
+.badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.bg{background:var(--green-bg);color:var(--green)}
+.bb{background:var(--blue-bg);color:var(--blue)}
+.ba{background:var(--amber-bg);color:var(--amber)}
+.br{background:var(--red-bg);color:var(--red)}
+.bt{background:var(--teal-bg);color:var(--teal)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:6px 8px;color:var(--text3);font-weight:500;font-size:10px;border-bottom:1px solid var(--border2);text-transform:uppercase;letter-spacing:.04em}
+td{padding:7px 8px;border-bottom:1px solid var(--border2);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+td:first-child,th:first-child{color:var(--text);font-weight:500}
+.tot-row td{font-weight:600;color:var(--text);background:var(--surface2)}
+
+/* Alerts */
+.alert{border-radius:var(--r);padding:10px 14px;font-size:12px;display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;line-height:1.5}
+.alert-warn{background:var(--amber-bg);color:var(--amber)}
+.alert-info{background:var(--blue-bg);color:var(--blue)}
+.alert-ok{background:var(--green-bg);color:var(--green)}
+
+/* Month pills */
+.mpills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.mpill{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-family:var(--font);transition:all .12s}
+.mpill.active{background:var(--text);color:#fff;border-color:var(--text)}
+.mpill:hover:not(.active){background:var(--surface2)}
+
+/* Quote cards */
+.quote-list{display:flex;flex-direction:column;gap:8px}
+.quote-card{background:var(--surface2);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.55;border-left:3px solid var(--border)}
+.quote-card.win{border-left-color:var(--green-mid)}
+.quote-card.challenge{border-left-color:var(--amber)}
+
+/* Spinner */
+.spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:40px auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{text-align:center;font-size:13px;color:var(--text3)}
+
+.tab-panel{display:none}
+.tab-panel.visible{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-tag">MS Votes</div>
+    <div class="brand-title">Voter Services Team</div>
+    <div class="brand-sub">Weekly Report Dashboard · 2026</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group-label">Views</div>
+    <button class="nav-btn active" onclick="setTab('overview',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="nav-btn" onclick="setTab('vr',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Voter Registration
+    </button>
+    <button class="nav-btn" onclick="setTab('outreach',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.09 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.62a16 16 0 006.29 6.29l1.94-1.94a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Phone & Text
+    </button>
+    <button class="nav-btn" onclick="setTab('volunteers',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 010 7.75"/></svg>
+      Volunteers
+    </button>
+    <button class="nav-btn" onclick="setTab('goals',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      Goals & Progress
+    </button>
+    <button class="nav-btn" onclick="setTab('staff',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>
+      Staff by Region
+    </button>
+    <button class="nav-btn" onclick="setTab('notes',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Field Notes
+    </button>
+    <div class="nav-group-label">Settings</div>
+    <button class="nav-btn" onclick="showConnect()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      Connect Sheet
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Not connected</span>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 id="topTitle">Program Overview</h2>
+      <p id="topSub">Loading…</p>
+    </div>
+    <div class="topbar-right">
+      <div class="seg">
+        <button class="seg-btn active" onclick="setView('ytd',this)">YTD</button>
+        <button class="seg-btn" onclick="setView('monthly',this)">Monthly</button>
+        <button class="seg-btn" onclick="setView('region',this)">By Region</button>
+      </div>
+      <select id="regionSel" onchange="setRegion(this.value)">
+        <option value="all">All regions</option>
+        <option value="South">South</option>
+        <option value="Delta">Delta</option>
+        <option value="Coastal">Coastal</option>
+        <option value="Central">Central</option>
+      </select>
+      <button class="btn" onclick="refreshData()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+      <button class="btn" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="panelConnect" class="tab-panel">
+      <div class="connect-wrap">
+        <div class="connect-panel">
+          <h2>Connect Your Google Sheet</h2>
+          <p>Paste your Apps Script Web App URL below. This connects directly to your Weekly Voter Services Report Form responses sheet and loads all data live.</p>
+          <div class="url-row">
+            <input class="url-input" id="sheetsUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec"/>
+            <button class="btn btn-primary" onclick="connectSheet()">Connect</button>
+          </div>
+          <div class="conn-msg" id="connMsg"></div>
+          <div class="conn-tips">
+            <div class="tip"><div class="tip-num">STEP 1</div><div class="tip-text">Open your Google Sheet → Extensions → Apps Script → paste the provided script → Save</div></div>
+            <div class="tip"><div class="tip-num">STEP 2</div><div class="tip-text">Click Deploy → New deployment → Web app → Execute as: Me → Who has access: <strong>Anyone</strong></div></div>
+            <div class="tip"><div class="tip-num">STEP 3</div><div class="tip-text">Copy the <em>/exec</em> URL from the deployment screen and paste it above</div></div>
+          </div>
+          <button class="sample-btn" onclick="useSampleData()">↓ Load sample data to preview without connecting</button>
+        </div>
+
+        <div class="connect-panel" style="margin-top:16px">
+          <h2 style="font-size:15px;margin-bottom:10px">Annual Goals</h2>
+          <p style="margin-bottom:14px">Set your annual targets here. These power the progress bars on the Goals tab and all KPI cards.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Voter Registration Forms</label><input class="url-input" id="g_vr" type="number" placeholder="e.g. 2000" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">VR Drives</label><input class="url-input" id="g_drives" type="number" placeholder="e.g. 150" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Tabling Events</label><input class="url-input" id="g_tabling" type="number" placeholder="e.g. 200" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Campuses Visited</label><input class="url-input" id="g_campuses" type="number" placeholder="e.g. 50" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Phone Bank Contacts</label><input class="url-input" id="g_phone" type="number" placeholder="e.g. 10000" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Text Bank Contacts</label><input class="url-input" id="g_text" type="number" placeholder="e.g. 500000" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">New Volunteers</label><input class="url-input" id="g_vols" type="number" placeholder="e.g. 200" style="width:100%"></div>
+            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px">Pledge Cards</label><input class="url-input" id="g_pledge" type="number" placeholder="e.g. 500" style="width:100%"></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;width:100%;justify-content:center" onclick="saveGoals()">Save Goals</button>
+          <div class="conn-msg" id="goalMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelOverview"  class="tab-panel"></div>
+    <div id="panelVr"        class="tab-panel"></div>
+    <div id="panelOutreach"  class="tab-panel"></div>
+    <div id="panelVolunteers" class="tab-panel"></div>
+    <div id="panelGoals"     class="tab-panel"></div>
+    <div id="panelStaff"     class="tab-panel"></div>
+    <div id="panelNotes"     class="tab-panel"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const REGIONS = ['South','Delta','Coastal','Central'];
+const RCOL = ['#2E6B1E','#1E5EA8','#1A7060','#8C5A0E'];
+const STAFF_COL = {'Keenon Walker':'#2E6B1E','Dee Dee Bass':'#1E5EA8','Rae Quadara':'#1A7060','Austin Warren':'#8C5A0E'};
+
+const FIELD_MAP = {
+  vr:         'Total Voter Registration Forms Collected and IN VAN This Week',
+  tabling:    'Tabling Events Held This Week',
+  drives:     'Voter Registration Drives Held',
+  campuses:   'Campuses Visited',
+  trainings:  'Trainings or Workshops Held',
+  phoneCalls: 'Phone Bank Contacts Reached',
+  textContacts:'Text Bank Contacts Reached',
+  volShifts:  'Volunteer Shifts Filled This Week',
+  newVols:    'New Volunteers Recruited This Week',
+  pledgeCards:'Pledge to Vote Cards Collected',
+};
+
+const TAB_LABELS = {
+  overview:'Program Overview', vr:'Voter Registration',
+  outreach:'Phone & Text Banking', volunteers:'Volunteer Engagement',
+  goals:'Goals & Progress', staff:'Staff by Region', notes:'Field Notes'
+};
+
+let curTab='overview', curView='ytd', curRegion='all', curMonth=0;
+let charts={}, DATA=null;
+
+// ── Default goals (overridden by user input) ───────────────────────
+let GOALS = {vr:2000,tabling:200,drives:150,campuses:50,phoneCalls:10000,textContacts:500000,newVols:200,pledgeCards:500};
+
+// ── Hard-coded Sheet connection (auto-loads for everyone) ──────────
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzOUq3Ik2rbBsnLfEhgZLRWfjkflGKgCrpN9ma1pOJ8hv_DR0ogMjSXcZlxoNfrUj85/exec';
+
+// ── Helpers ────────────────────────────────────────────────────────
+function fmt(n){
+  if(!n&&n!==0) return '—';
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=10000) return Math.round(n/1000)+'K';
+  if(n>=1000) return (n/1000).toFixed(1)+'K';
+  return String(n);
+}
+function safeInt(v){ try{return Math.max(0,parseInt(String(v).replace(/,/g,''))||0)}catch{return 0} }
+function pct(a,b){ return b?Math.round(a/b*100):0 }
+function pctClass(p){ return p>=85?'bg':p>=65?'ba':'br' }
+function pctLabel(p){ return p>=85?'On track':p>=65?'At risk':'Behind' }
+
+function mkChart(id,cfg){
+  if(charts[id]){charts[id].destroy();delete charts[id];}
+  let el=document.getElementById(id);
+  if(el) charts[id]=new Chart(el,cfg);
+}
+const sc={
+  x:{grid:{display:false},ticks:{font:{size:10,family:'DM Sans'},color:'#9E9C96'}},
+  y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10,family:'DM Sans'},color:'#9E9C96'}}
+};
+
+function kpi(label,val,goal,col,unit){
+  let p=goal?pct(typeof val==='number'?val:0,goal):null;
+  let sub=goal?`${p}% of ${fmt(goal)} goal`:(unit||'');
+  let sc2=goal?(p>=85?'up':p>=65?'warn':'dn'):'';
+  return `<div class="kpi">
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-val">${typeof val==='string'?val:fmt(val)}</div>
+    <div class="kpi-sub ${sc2}">${sub}</div>
+    ${goal?`<div class="prog-bg"><div class="prog-fill" style="width:${Math.min(p,100)}%;background:${col||'var(--green)'}"></div></div>`:''}
+  </div>`;
+}
+function rbar(name,val,max,col){
+  return `<div class="rbar">
+    <span class="rbar-name">${name}</span>
+    <div class="rbar-bg"><div class="rbar-fill" style="width:${max?Math.round(Math.min(val,max)/max*100):0}%;background:${col}"></div></div>
+    <span class="rbar-val">${fmt(val)}</span>
+  </div>`;
+}
+function mpills(){
+  let avail = Object.keys(DATA.by_month);
+  return `<div class="mpills">${avail.map((m,i)=>`<button class="mpill${i===curMonth?' active':''}" onclick="setMonth(${i})">${m}</button>`).join('')}</div>`;
+}
+function getData(){
+  if(!DATA) return {};
+  if(curView==='monthly'){ let keys=Object.keys(DATA.by_month); return DATA.by_month[keys[curMonth]]||{}; }
+  if(curView==='region'&&curRegion!=='all') return DATA.by_region[curRegion]||{};
+  return DATA.totals;
+}
+function goalRow(label,actual,goal,col){
+  let p=pct(actual,goal);
+  return `<div class="goal-row">
+    <span class="goal-name">${label}</span>
+    <div class="goal-right">
+      <span class="goal-val">${fmt(actual)} <span style="font-weight:400;color:var(--text3)">/ ${fmt(goal)}</span></span>
+      <span class="badge ${pctClass(p)}">${pctLabel(p)} · ${p}%</span>
+    </div>
+  </div>`;
+}
+
+// ── Data processing ────────────────────────────────────────────────
+function weekToMonth(w){
+  w = String(w).trim();
+  const map={'01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun','07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec'};
+  let m = w.match(/^(\d{1,2})[\/\-]/);
+  if(m) return map[m[1].padStart(2,'0')]||'Unknown';
+  const named=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(let n of named){ if(w.toLowerCase().includes(n.toLowerCase())) return n; }
+  return 'Unknown';
+}
+function normStaff(s){
+  s=String(s).trim().toLowerCase();
+  if(s.includes('keenon')) return 'Keenon Walker';
+  if(s.includes('dee')) return 'Dee Dee Bass';
+  if(s.includes('rae')) return 'Rae Quadara';
+  if(s.includes('austin')) return 'Austin Warren';
+  return s;
+}
+function normRegion(r){
+  r=String(r).trim();
+  if(!r) return null;
+  return r;
+}
+
+function processRows(rows){
+  const keys = Object.keys(FIELD_MAP);
+  const blank = ()=>Object.fromEntries(keys.map(k=>[k,0]));
+
+  let totals=blank(), by_month={}, by_region={}, by_staff={};
+  let wins=[], challenges=[], phone_weeks=0, text_weeks=0;
+
+  REGIONS.forEach(r=>{ by_region[r]=blank(); });
+
+  rows.forEach(row=>{
+    const week = row['Reporting Week (MM/DD \u2013 MM/DD)'] || row['Reporting Week (MM/DD – MM/DD)'] || '';
+    const mo = weekToMonth(week);
+    const staff = normStaff(row['Staff / Regional Coordinator Name']||'');
+    const region = normRegion(row['Region']);
+
+    if(!by_month[mo]) by_month[mo]=blank();
+    if(staff && !by_staff[staff]) by_staff[staff]={...blank(), region: region||'Unknown'};
+
+    keys.forEach(k=>{
+      let v = safeInt(row[FIELD_MAP[k]]);
+      totals[k]+=v;
+      by_month[mo][k]+=v;
+      if(region && by_region[region]) by_region[region][k]+=v;
+      if(staff) by_staff[staff][k]+=v;
+    });
+
+    if((row['Phone Banking Conducted This Week?']||'').toLowerCase().includes('yes')) phone_weeks++;
+    if((row['Text Banking Conducted This Week?']||'').toLowerCase().includes('yes')) text_weeks++;
+
+    let w=row['What worked well this week?']||'';
+    let c=row['What challenges did you face or what support do you need?']||'';
+    if(w.trim()&&w.trim().toLowerCase()!=='n/a') wins.push(w.trim());
+    if(c.trim()&&c.trim().toLowerCase()!=='n/a') challenges.push(c.trim());
+  });
+
+  // Sort months
+  const monthOrder=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const sorted_months={};
+  monthOrder.forEach(m=>{ if(by_month[m]) sorted_months[m]=by_month[m]; });
+
+  return {
+    totals, by_month:sorted_months, by_region, by_staff,
+    phone_weeks, text_weeks, total_weeks:rows.length,
+    wins: wins.slice(-10), challenges: challenges.slice(-10)
+  };
+}
+
+// ── Sheet connection ───────────────────────────────────────────────
+async function connectSheet(){
+  let url = document.getElementById('sheetsUrl').value.trim();
+  if(!url){ setConnMsg('Please paste your Apps Script URL first.','red'); return; }
+  localStorage.setItem('vsheetsUrl', url);
+  setConnMsg('Connecting…','blue');
+  await fetchSheet(url);
+}
+
+async function fetchSheet(url){
+  try{
+    let res = await fetch(url);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    let json = await res.json();
+    let rows = json.FormResponses || json[Object.keys(json)[0]] || [];
+    if(!rows.length) throw new Error('No data rows found in response');
+    DATA = processRows(rows);
+    setStatus(true, `Live · ${DATA.total_weeks} reports loaded`);
+    setConnMsg(`✓ Connected — ${DATA.total_weeks} weekly reports loaded.`,'green');
+    goToDashboard();
+  }catch(e){
+    setStatus(false,'Connection failed');
+    setConnMsg('Could not connect: '+e.message+'. Check the URL and make sure access is set to Anyone.','red');
+  }
+}
+
+function useSampleData(){
+  DATA = processRows(SAMPLE_ROWS);
+  setStatus(false,'Sample data');
+  goToDashboard();
+}
+
+async function refreshData(){
+  setConnMsg('Refreshing…','blue');
+  await fetchSheet(SHEETS_URL);
+  if(curTab!=='connect') renderers[curTab]();
+}
+
+function goToDashboard(){
+  setTab('overview', document.querySelector('.nav-btn'));
+}
+
+// ── Status helpers ─────────────────────────────────────────────────
+function setStatus(live, label){
+  let dot=document.getElementById('statusDot');
+  dot.className='status-dot'+(live?' live':'');
+  document.getElementById('statusText').textContent=label||'';
+}
+function setConnMsg(msg,color){
+  let el=document.getElementById('connMsg');
+  let cols={green:'var(--green)',red:'var(--red)',blue:'var(--blue)'};
+  if(el){el.textContent=msg;el.style.color=cols[color]||'var(--text3)';}
+}
+function updateSub(){
+  let v = curView==='ytd'?'Year-to-date':curView==='monthly'?(Object.keys(DATA?.by_month||{})[curMonth]||'Monthly')+' 2026':'By region';
+  document.getElementById('topSub').textContent=`${v} · ${curRegion==='all'?'All regions':curRegion}`;
+}
+
+// ── Goals ──────────────────────────────────────────────────────────
+function saveGoals(){
+  let fields={vr:'g_vr',tabling:'g_tabling',drives:'g_drives',campuses:'g_campuses',phoneCalls:'g_phone',textContacts:'g_text',newVols:'g_vols',pledgeCards:'g_pledge'};
+  Object.entries(fields).forEach(([key,id])=>{
+    let v=parseInt(document.getElementById(id).value);
+    if(v>0) GOALS[key]=v;
+  });
+  localStorage.setItem('vsGoals',JSON.stringify(GOALS));
+  let msg=document.getElementById('goalMsg');
+  if(msg){msg.textContent='✓ Goals saved.';msg.style.color='var(--green)';}
+  if(DATA) goToDashboard();
+}
+function loadGoals(){
+  let saved=localStorage.getItem('vsGoals');
+  if(saved){ try{GOALS={...GOALS,...JSON.parse(saved)};}catch{} }
+  let fields={vr:'g_vr',tabling:'g_tabling',drives:'g_drives',campuses:'g_campuses',phoneCalls:'g_phone',textContacts:'g_text',newVols:'g_vols',pledgeCards:'g_pledge'};
+  Object.entries(fields).forEach(([key,id])=>{
+    let el=document.getElementById(id);
+    if(el&&GOALS[key]) el.value=GOALS[key];
+  });
+}
+
+// ── Render: Overview ───────────────────────────────────────────────
+function renderOverview(){
+  if(!DATA) return;
+  let d=getData();
+  let html='';
+  if(curView==='monthly') html+=mpills();
+  html+=`<div class="kpi-grid">
+    ${kpi('Voter Registrations',d.vr,GOALS.vr,'#2E6B1E')}
+    ${kpi('Tabling Events',d.tabling,GOALS.tabling,'#1E5EA8')}
+    ${kpi('VR Drives',d.drives,GOALS.drives,'#1A7060')}
+    ${kpi('Campuses Visited',d.campuses,GOALS.campuses,'#8C5A0E')}
+    ${kpi('Phone Contacts',d.phoneCalls,GOALS.phoneCalls,'#5044A8')}
+    ${kpi('Text Contacts',d.textContacts,GOALS.textContacts,'#1A7060')}
+    ${kpi('New Volunteers',d.newVols,GOALS.newVols,'#2E6B1E')}
+    ${kpi('Pledge Cards',d.pledgeCards,GOALS.pledgeCards,'#8C5A0E')}
+  </div>`;
+  let months=Object.keys(DATA.by_month);
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">VR Forms by Month</div>
+      <div class="chart-wrap" style="height:175px"><canvas id="ovVrChart"></canvas></div></div>
+    <div class="card"><div class="card-title">All Metrics by Region — YTD</div>
+      <table><thead><tr><th>Region</th><th>VR</th><th>Drives</th><th>Phone</th><th>Text</th><th>Vols</th></tr></thead><tbody>
+        ${REGIONS.map(r=>{let rd=DATA.by_region[r]||{};return`<tr><td>${r}</td><td>${fmt(rd.vr)}</td><td>${rd.drives||0}</td><td>${fmt(rd.phoneCalls)}</td><td>${fmt(rd.textContacts)}</td><td>${rd.newVols||0}</td></tr>`;}).join('')}
+        <tr class="tot-row"><td>Total</td><td>${fmt(DATA.totals.vr)}</td><td>${DATA.totals.drives}</td><td>${fmt(DATA.totals.phoneCalls)}</td><td>${fmt(DATA.totals.textContacts)}</td><td>${DATA.totals.newVols}</td></tr>
+      </tbody></table>
+    </div>
+  </div>`;
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">Outreach Trend — Tabling & Drives</div>
+      <div class="chart-wrap" style="height:165px"><canvas id="ovTrendChart"></canvas></div></div>
+    <div class="card"><div class="card-title">Staff Contributions — VR Forms YTD</div>
+      <div class="chart-wrap" style="height:165px"><canvas id="ovStaffChart"></canvas></div></div>
+  </div>`;
+  document.getElementById('panelOverview').innerHTML=html;
+  setTimeout(()=>{
+    let mvals=months.map(m=>DATA.by_month[m]?.vr||0);
+    mkChart('ovVrChart',{type:'bar',data:{labels:months,datasets:[{label:'VR Forms',data:mvals,backgroundColor:mvals.map((_,i)=>i===curMonth&&curView==='monthly'?'#2E6B1E':'#A8D09A'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+    mkChart('ovTrendChart',{type:'line',data:{labels:months,datasets:[{label:'Tabling',data:months.map(m=>DATA.by_month[m]?.tabling||0),borderColor:'#1E5EA8',backgroundColor:'transparent',pointRadius:3,tension:.3},{label:'Drives',data:months.map(m=>DATA.by_month[m]?.drives||0),borderColor:'#2E6B1E',backgroundColor:'transparent',pointRadius:3,borderDash:[4,3],tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11,family:'DM Sans'},boxWidth:12}}},scales:sc}});
+    let snames=Object.keys(DATA.by_staff);
+    mkChart('ovStaffChart',{type:'bar',data:{labels:snames,datasets:[{label:'VR Forms',data:snames.map(s=>DATA.by_staff[s].vr),backgroundColor:snames.map(s=>STAFF_COL[s]||'#ccc'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+  },60);
+}
+
+// ── Render: Voter Registration ─────────────────────────────────────
+function renderVr(){
+  if(!DATA) return;
+  let d=getData();
+  let months=Object.keys(DATA.by_month);
+  let html='';
+  if(curView==='monthly') html+=mpills();
+  html+=`<div class="kpi-grid">
+    ${kpi('Forms Collected',d.vr,GOALS.vr,'#2E6B1E')}
+    ${kpi('Tabling Events',d.tabling,GOALS.tabling,'#1E5EA8')}
+    ${kpi('VR Drives',d.drives,GOALS.drives,'#1A7060')}
+    ${kpi('Campuses Visited',d.campuses,GOALS.campuses,'#8C5A0E')}
+    ${kpi('Trainings Held',d.trainings,null,null,'workshops')}
+    ${kpi('Pledge Cards',d.pledgeCards,GOALS.pledgeCards,'#5044A8')}
+  </div>`;
+  let regMax=Math.max(...REGIONS.map(r=>DATA.by_region[r]?.vr||0),1);
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">Monthly VR Forms & Pledge Cards</div>
+      <div class="chart-wrap" style="height:185px"><canvas id="vrChart"></canvas></div></div>
+    <div class="card"><div class="card-title">VR Forms by Region</div>
+      ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.vr||0,regMax,RCOL[i])).join('')}
+      <div style="margin-top:10px;border-top:1px solid var(--border2);padding-top:8px">
+        <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">DRIVES BY REGION</div>
+        ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.drives||0,Math.max(...REGIONS.map(x=>DATA.by_region[x]?.drives||0),1),RCOL[i])).join('')}
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('panelVr').innerHTML=html;
+  setTimeout(()=>{
+    mkChart('vrChart',{type:'bar',data:{labels:months,datasets:[{label:'VR Forms',data:months.map(m=>DATA.by_month[m]?.vr||0),backgroundColor:'#A8D09A',borderRadius:4,stack:'a'},{label:'Pledge Cards',data:months.map(m=>DATA.by_month[m]?.pledgeCards||0),backgroundColor:'#C5E0BC',borderRadius:4,stack:'b'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11,family:'DM Sans'},boxWidth:12}}},scales:sc}});
+  },60);
+}
+
+// ── Render: Outreach ───────────────────────────────────────────────
+function renderOutreach(){
+  if(!DATA) return;
+  let d=getData(), months=Object.keys(DATA.by_month);
+  let html='';
+  if(curView==='monthly') html+=mpills();
+  html+=`<div class="kpi-grid">
+    ${kpi('Phone Contacts',d.phoneCalls,GOALS.phoneCalls,'#5044A8')}
+    ${kpi('Text Contacts',d.textContacts,GOALS.textContacts,'#1A7060')}
+    ${kpi('Phone Banking Weeks',DATA.phone_weeks,null,null,`of ${DATA.total_weeks} weeks`)}
+    ${kpi('Text Banking Weeks',DATA.text_weeks,null,null,`of ${DATA.total_weeks} weeks`)}
+  </div>`;
+  if(DATA.by_region['Central']?.phoneCalls===0&&DATA.by_region['Central']?.textContacts===0){
+    html+=`<div class="alert alert-warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Central region shows no phone or text contacts recorded. May indicate a reporting or staffing gap.</div>`;
+  }
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">Phone Bank Contacts by Month</div>
+      <div class="chart-wrap" style="height:175px"><canvas id="phoneChart"></canvas></div></div>
+    <div class="card"><div class="card-title">Text Bank Contacts by Month</div>
+      <div class="chart-wrap" style="height:175px"><canvas id="textChart"></canvas></div></div>
+  </div>`;
+  let phoneMax=Math.max(...REGIONS.map(r=>DATA.by_region[r]?.phoneCalls||0),1);
+  let textMax=Math.max(...REGIONS.map(r=>DATA.by_region[r]?.textContacts||0),1);
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">Phone Contacts by Region</div>
+      ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.phoneCalls||0,phoneMax,RCOL[i])).join('')}</div>
+    <div class="card"><div class="card-title">Text Contacts by Region</div>
+      ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.textContacts||0,textMax,RCOL[i])).join('')}</div>
+  </div>`;
+  document.getElementById('panelOutreach').innerHTML=html;
+  setTimeout(()=>{
+    mkChart('phoneChart',{type:'bar',data:{labels:months,datasets:[{label:'Contacts',data:months.map(m=>DATA.by_month[m]?.phoneCalls||0),backgroundColor:'#A8C4EA',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+    mkChart('textChart',{type:'bar',data:{labels:months,datasets:[{label:'Contacts',data:months.map(m=>DATA.by_month[m]?.textContacts||0),backgroundColor:'#C5B8EC',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+  },60);
+}
+
+// ── Render: Volunteers ─────────────────────────────────────────────
+function renderVolunteers(){
+  if(!DATA) return;
+  let d=getData(), months=Object.keys(DATA.by_month);
+  let html='';
+  if(curView==='monthly') html+=mpills();
+  html+=`<div class="kpi-grid">
+    ${kpi('New Volunteers',d.newVols,GOALS.newVols,'#2E6B1E')}
+    ${kpi('Volunteer Shifts',d.volShifts,null,null,'shifts filled')}
+    ${kpi('Trainings Held',d.trainings,null,null,'workshops')}
+    ${kpi('Total Reports',DATA.total_weeks,null,null,'weeks submitted')}
+  </div>`;
+  let volMax=Math.max(...REGIONS.map(r=>DATA.by_region[r]?.newVols||0),1);
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">New Volunteers Recruited by Month</div>
+      <div class="chart-wrap" style="height:185px"><canvas id="volChart"></canvas></div></div>
+    <div class="card"><div class="card-title">Volunteers by Region</div>
+      ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.newVols||0,volMax,RCOL[i])).join('')}
+      <div style="margin-top:10px;border-top:1px solid var(--border2);padding-top:8px">
+        <div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px">SHIFTS BY REGION</div>
+        ${REGIONS.map((r,i)=>rbar(r,DATA.by_region[r]?.volShifts||0,Math.max(...REGIONS.map(x=>DATA.by_region[x]?.volShifts||0),1),RCOL[i])).join('')}
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('panelVolunteers').innerHTML=html;
+  setTimeout(()=>{
+    mkChart('volChart',{type:'bar',data:{labels:months,datasets:[{label:'New Volunteers',data:months.map(m=>DATA.by_month[m]?.newVols||0),backgroundColor:months.map((_,i)=>i===curMonth&&curView==='monthly'?'#2E6B1E':'#A8D09A'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+  },60);
+}
+
+// ── Render: Goals ──────────────────────────────────────────────────
+function renderGoals(){
+  if(!DATA) return;
+  let t=DATA.totals;
+  let html=`<div class="alert alert-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Update your annual goals anytime in Connect Sheet → Annual Goals. Progress bars update immediately.</div>`;
+  html+=`<div class="kpi-grid">
+    ${kpi('VR Forms',t.vr,GOALS.vr,'#2E6B1E')}
+    ${kpi('Tabling Events',t.tabling,GOALS.tabling,'#1E5EA8')}
+    ${kpi('VR Drives',t.drives,GOALS.drives,'#1A7060')}
+    ${kpi('Campuses',t.campuses,GOALS.campuses,'#8C5A0E')}
+    ${kpi('Phone Contacts',t.phoneCalls,GOALS.phoneCalls,'#5044A8')}
+    ${kpi('Text Contacts',t.textContacts,GOALS.textContacts,'#1A7060')}
+    ${kpi('New Volunteers',t.newVols,GOALS.newVols,'#2E6B1E')}
+    ${kpi('Pledge Cards',t.pledgeCards,GOALS.pledgeCards,'#8C5A0E')}
+  </div>`;
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">Goal Progress — All Metrics</div>
+      ${goalRow('Voter Registration Forms',t.vr,GOALS.vr,'#2E6B1E')}
+      ${goalRow('Tabling Events',t.tabling,GOALS.tabling,'#1E5EA8')}
+      ${goalRow('VR Drives',t.drives,GOALS.drives,'#1A7060')}
+      ${goalRow('Campuses Visited',t.campuses,GOALS.campuses,'#8C5A0E')}
+      ${goalRow('Phone Bank Contacts',t.phoneCalls,GOALS.phoneCalls,'#5044A8')}
+      ${goalRow('Text Bank Contacts',t.textContacts,GOALS.textContacts,'#1A7060')}
+      ${goalRow('New Volunteers',t.newVols,GOALS.newVols,'#2E6B1E')}
+      ${goalRow('Pledge Cards',t.pledgeCards,GOALS.pledgeCards,'#8C5A0E')}
+    </div>
+    <div class="card"><div class="card-title">Pacing Chart — YTD vs Goal</div>
+      <div class="chart-wrap" style="height:300px"><canvas id="goalChart"></canvas></div>
+    </div>
+  </div>`;
+  document.getElementById('panelGoals').innerHTML=html;
+  setTimeout(()=>{
+    let labels=['VR Forms','Tabling','Drives','Campuses','New Vols','Pledge Cards'];
+    let actuals=[t.vr,t.tabling,t.drives,t.campuses,t.newVols,t.pledgeCards];
+    let goals=[GOALS.vr,GOALS.tabling,GOALS.drives,GOALS.campuses,GOALS.newVols,GOALS.pledgeCards];
+    mkChart('goalChart',{type:'bar',data:{labels,datasets:[{label:'Achieved',data:actuals,backgroundColor:'#A8D09A',borderRadius:4,stack:'s'},{label:'Remaining',data:goals.map((g,i)=>Math.max(0,g-actuals[i])),backgroundColor:'#E7F2E3',borderRadius:4,stack:'s'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11,family:'DM Sans'},boxWidth:12}}},scales:{x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10,family:'DM Sans'},color:'#9E9C96'},stacked:true},y:{grid:{display:false},ticks:{font:{size:11,family:'DM Sans'},color:'#6A6860'},stacked:true}}}});
+  },60);
+}
+
+// ── Render: Staff ──────────────────────────────────────────────────
+function renderStaff(){
+  if(!DATA) return;
+  let staff=DATA.by_staff;
+  let names=Object.keys(staff);
+  let html='';
+  if(staff['Austin Warren']&&staff['Austin Warren'].vr===0){
+    html+=`<div class="alert alert-warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Central region (Austin Warren) shows no recorded activity. Follow up to confirm reporting status.</div>`;
+  }
+  html+=`<div class="kpi-grid">
+    ${names.map(n=>`<div class="kpi"><div class="kpi-label">${n}</div><div class="kpi-val">${fmt(staff[n].vr)}</div><div class="kpi-sub">${staff[n].region} · VR forms</div></div>`).join('')}
+  </div>`;
+  html+=`<div class="card" style="margin-bottom:12px"><div class="card-title">Staff Performance — YTD</div>
+    <table><thead><tr><th>Staff</th><th>Region</th><th>VR</th><th>Drives</th><th>Tabling</th><th>Phone</th><th>Text</th><th>New Vols</th><th>Pledge</th></tr></thead>
+    <tbody>
+      ${names.map(n=>`<tr>
+        <td><span style="display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;background:${(STAFF_COL[n]||'#999')}22;color:${STAFF_COL[n]||'#999'}">${n}</span></td>
+        <td>${staff[n].region}</td><td><strong>${fmt(staff[n].vr)}</strong></td>
+        <td>${staff[n].drives}</td><td>${staff[n].tabling}</td>
+        <td>${fmt(staff[n].phoneCalls)}</td><td>${fmt(staff[n].textContacts)}</td>
+        <td>${staff[n].newVols}</td><td>${staff[n].pledgeCards}</td>
+      </tr>`).join('')}
+      <tr class="tot-row"><td colspan="2">Total</td><td>${fmt(DATA.totals.vr)}</td><td>${DATA.totals.drives}</td><td>${DATA.totals.tabling}</td><td>${fmt(DATA.totals.phoneCalls)}</td><td>${fmt(DATA.totals.textContacts)}</td><td>${DATA.totals.newVols}</td><td>${DATA.totals.pledgeCards}</td></tr>
+    </tbody></table>
+  </div>`;
+  html+=`<div class="grid-2">
+    <div class="card"><div class="card-title">VR Forms by Staff</div>
+      <div class="chart-wrap" style="height:190px"><canvas id="staffVr"></canvas></div></div>
+    <div class="card"><div class="card-title">Text Contacts by Staff</div>
+      <div class="chart-wrap" style="height:190px"><canvas id="staffText"></canvas></div></div>
+  </div>`;
+  document.getElementById('panelStaff').innerHTML=html;
+  setTimeout(()=>{
+    let cols=names.map(n=>STAFF_COL[n]||'#ccc');
+    mkChart('staffVr',{type:'bar',data:{labels:names,datasets:[{data:names.map(n=>staff[n].vr),backgroundColor:cols,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+    mkChart('staffText',{type:'bar',data:{labels:names,datasets:[{data:names.map(n=>staff[n].textContacts),backgroundColor:cols.map(c=>c+'88'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc}});
+  },60);
+}
+
+// ── Render: Notes ──────────────────────────────────────────────────
+function renderNotes(){
+  if(!DATA) return;
+  document.getElementById('panelNotes').innerHTML=`
+    <div class="section-hd">What's working well — from field reports</div>
+    <div class="quote-list">${DATA.wins.map(w=>`<div class="quote-card win">✓ ${w}</div>`).join('')}</div>
+    <div class="section-hd" style="margin-top:20px">Challenges & support needs — from field reports</div>
+    <div class="quote-list">${DATA.challenges.map(c=>`<div class="quote-card challenge">⚠ ${c}</div>`).join('')}</div>
+    <div class="section-hd" style="margin-top:20px">Reporting summary</div>
+    <div class="kpi-grid">
+      ${kpi('Total Reports',DATA.total_weeks,null,null,'weekly reports')}
+      ${kpi('Phone Banking Weeks',DATA.phone_weeks,null,null,`of ${DATA.total_weeks} weeks`)}
+      ${kpi('Text Banking Weeks',DATA.text_weeks,null,null,`of ${DATA.total_weeks} weeks`)}
+      ${kpi('Regions Reporting',Object.keys(DATA.by_region).filter(r=>DATA.by_region[r].vr>0).length,null,null,'active regions')}
+    </div>`;
+}
+
+// ── Navigation ─────────────────────────────────────────────────────
+const renderers={overview:renderOverview,vr:renderVr,outreach:renderOutreach,volunteers:renderVolunteers,goals:renderGoals,staff:renderStaff,notes:renderNotes};
+
+function setTab(tab,btn){
+  if(!DATA&&tab!=='connect'){ showConnect(); return; }
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('visible'));
+  if(btn) btn.classList.add('active');
+  curTab=tab;
+  let pid='panel'+tab.charAt(0).toUpperCase()+tab.slice(1);
+  document.getElementById(pid).classList.add('visible');
+  document.getElementById('topTitle').textContent=TAB_LABELS[tab]||tab;
+  if(DATA) updateSub();
+  if(renderers[tab]) renderers[tab]();
+}
+function showConnect(){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('panelConnect').classList.add('visible');
+  document.getElementById('topTitle').textContent='Connect Google Sheet';
+  document.getElementById('topSub').textContent='Link your form responses sheet';
+  curTab='connect';
+}
+function setView(v,btn){
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  curView=v; if(DATA) updateSub(); if(DATA&&curTab!=='connect') renderers[curTab]();
+}
+function setRegion(r){ curRegion=r; if(DATA) updateSub(); if(DATA&&curTab!=='connect') renderers[curTab](); }
+function setMonth(i){ curMonth=i; if(DATA&&curTab!=='connect') renderers[curTab](); }
+
+// ── Export ─────────────────────────────────────────────────────────
+function exportCSV(){
+  if(!DATA){alert('No data loaded.');return;}
+  let t=DATA.totals, months=Object.keys(DATA.by_month);
+  let rows=[['Metric',...months,'YTD','Annual Goal']];
+  let fields=[['VR Forms','vr'],['Tabling','tabling'],['Drives','drives'],['Campuses','campuses'],['Phone Contacts','phoneCalls'],['Text Contacts','textContacts'],['New Volunteers','newVols'],['Pledge Cards','pledgeCards']];
+  fields.forEach(([label,key])=>{
+    rows.push([label,...months.map(m=>DATA.by_month[m]?.[key]||0),t[key],GOALS[key]||'']);
+  });
+  rows.push([]);
+  rows.push(['Region','VR','Drives','Tabling','Phone','Text','New Vols','Pledge']);
+  REGIONS.forEach(r=>{let d=DATA.by_region[r]||{};rows.push([r,d.vr||0,d.drives||0,d.tabling||0,d.phoneCalls||0,d.textContacts||0,d.newVols||0,d.pledgeCards||0]);});
+  rows.push([]);
+  rows.push(['Staff','Region','VR','Drives','Phone','Text','New Vols','Pledge']);
+  Object.entries(DATA.by_staff).forEach(([n,d])=>rows.push([n,d.region,d.vr,d.drives,d.phoneCalls,d.textContacts,d.newVols,d.pledgeCards]));
+  let csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='voter_services_export.csv'; a.click();
+}
+
+// ── Sample data (fallback) ─────────────────────────────────────────
+const SAMPLE_ROWS=[
+  {'Staff / Regional Coordinator Name':'Keenon Walker','Reporting Week (MM/DD – MM/DD)':'01/05 - 01/09','Region':'South','Total Voter Registration Forms Collected and IN VAN This Week':'1','Tabling Events Held This Week':'0','Voter Registration Drives Held':'0','Campuses Visited':'0','Trainings or Workshops Held':'0','Phone Banking Conducted This Week?':'No','Phone Bank Contacts Reached':'0','Text Banking Conducted This Week?':'No','Text Bank Contacts Reached':'0','Volunteer Shifts Filled This Week':'3','New Volunteers Recruited This Week':'0','Pledge to Vote Cards Collected':'0','What worked well this week?':'Getting organized for the semester.','What challenges did you face or what support do you need?':'Awaiting target counties and outreach strategy.'},
+  {'Staff / Regional Coordinator Name':'Keenon Walker','Reporting Week (MM/DD – MM/DD)':'01/12 - 01/17','Region':'South','Total Voter Registration Forms Collected and IN VAN This Week':'9','Tabling Events Held This Week':'3','Voter Registration Drives Held':'3','Campuses Visited':'0','Trainings or Workshops Held':'0','Phone Banking Conducted This Week?':'No','Phone Bank Contacts Reached':'0','Text Banking Conducted This Week?':'No','Text Bank Contacts Reached':'0','Volunteer Shifts Filled This Week':'0','New Volunteers Recruited This Week':'4','Pledge to Vote Cards Collected':'18','What worked well this week?':'Great turnout in Purvis.','What challenges did you face or what support do you need?':'Need phone and text plan.'},
+  {'Staff / Regional Coordinator Name':'Dee Dee Bass','Reporting Week (MM/DD – MM/DD)':'02/02 - 02/06','Region':'Delta','Total Voter Registration Forms Collected and IN VAN This Week':'12','Tabling Events Held This Week':'2','Voter Registration Drives Held':'1','Campuses Visited':'3','Trainings or Workshops Held':'0','Phone Banking Conducted This Week?':'Yes','Phone Bank Contacts Reached':'450','Text Banking Conducted This Week?':'Yes','Text Bank Contacts Reached':'18000','Volunteer Shifts Filled This Week':'0','New Volunteers Recruited This Week':'3','Pledge to Vote Cards Collected':'0','What worked well this week?':'Strong campus engagement.','What challenges did you face or what support do you need?':'Transportation for volunteers.'},
+  {'Staff / Regional Coordinator Name':'Rae Quadara','Reporting Week (MM/DD – MM/DD)':'02/09 - 02/13','Region':'Coastal','Total Voter Registration Forms Collected and IN VAN This Week':'18','Tabling Events Held This Week':'3','Voter Registration Drives Held':'1','Campuses Visited':'2','Trainings or Workshops Held':'0','Phone Banking Conducted This Week?':'No','Phone Bank Contacts Reached':'0','Text Banking Conducted This Week?':'No','Text Bank Contacts Reached':'0','Volunteer Shifts Filled This Week':'1','New Volunteers Recruited This Week':'2','Pledge to Vote Cards Collected':'22','What worked well this week?':'Building relationship with Biloxi Library.','What challenges did you face or what support do you need?':'Low student turnout near end of semester.'},
+];
+
+// ── Init ───────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async ()=>{
+  loadGoals();
+  document.getElementById('sheetsUrl').value = SHEETS_URL;
+  setConnMsg('Loading live data…','blue');
+  showLoadingState();
+  await fetchSheet(SHEETS_URL);
+});
+
+function showLoadingState(){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('panelConnect').classList.add('visible');
+  document.getElementById('topTitle').textContent='Loading Dashboard…';
+  document.getElementById('topSub').textContent='Connecting to Google Sheet';
+}
+</script>
+</body>
+</html>
